@@ -9,3 +9,4 @@ struct PulseConfig {
 };
 
 PulseConfig loadConfig();
+void saveConfig(const PulseConfig& config);
