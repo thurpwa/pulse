@@ -1,0 +1,19 @@
+# arquivos gerados
+/build/
+/dist/
+*.exe
+*.obj
+*.o
+*.a
+*.dll
+
+# arquivos temporários
+*.tmp
+*.log
+*.bak
+
+# configurações locais
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
