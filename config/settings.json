@@ -1,17 +1,9 @@
 {
   "overlay": {
     "opacity": 80,
-    "always_on_top": true,
-    "click_through": false,
-    "position": "top-right"
+    "always_on_top": true
   },
   "monitor": {
-    "refresh_interval": 1000,
-    "cpu": true,
-    "memory": true
-  },
-  "appearance": {
-    "theme": "dark",
-    "accent": "blue"
+    "refresh_interval": 1000
   }
 }
