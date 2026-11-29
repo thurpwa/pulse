@@ -14,6 +14,7 @@ private:
     static LRESULT CALLBACK windowProc(HWND window, UINT message, WPARAM wParam, LPARAM lParam);
     LRESULT handleMessage(UINT message, WPARAM wParam, LPARAM lParam);
     void paint();
+    void setOpacityFromPoint(int x);
     void drawText(HDC dc, const wchar_t* text, int x, int y, COLORREF color, int size, bool bold = false);
     void drawBar(HDC dc, int x, int y, int width, double value, COLORREF color);
 
@@ -22,4 +23,5 @@ private:
     SystemMonitor monitor;
     SystemStats stats;
     PulseConfig config;
+    bool settingsOpen = false;
 };
