@@ -89,3 +89,28 @@ PulseConfig loadConfig() {
     config.alwaysOnTop = readBool(json, "always_on_top", true);
     return config;
 }
+
+
+void saveConfig(const PulseConfig& config) {
+    char exePath[MAX_PATH]{};
+    GetModuleFileNameA(nullptr, exePath, MAX_PATH);
+
+    std::string path(exePath);
+    const size_t slash = path.find_last_of("\\/");
+    if (slash != std::string::npos) path.resize(slash + 1);
+    path += "config\\settings.json";
+
+    const int opacity = (static_cast<int>(config.opacity) * 100 + 127) / 255;
+    std::ofstream file(path, std::ios::trunc);
+    if (!file.is_open()) return;
+
+    file << "{\n"
+         << "  \"overlay\": {\n"
+         << "    \"opacity\": " << opacity << ",\n"
+         << "    \"always_on_top\": " << (config.alwaysOnTop ? "true" : "false") << "\n"
+         << "  },\n"
+         << "  \"monitor\": {\n"
+         << "    \"refresh_interval\": " << config.refreshInterval << "\n"
+         << "  }\n"
+         << "}\n";
+}
