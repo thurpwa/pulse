@@ -19,6 +19,7 @@ echo "[pulse] compilando..."
 
 "$CXX" \
     -std=c++17 -O2 -DNDEBUG \
+    -static -static-libgcc -static-libstdc++ \
     -Wall -Wextra \
     -mwindows \
     -Isrc \
