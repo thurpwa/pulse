@@ -115,6 +115,7 @@ LRESULT Overlay::handleMessage(UINT message, WPARAM wParam, LPARAM lParam) {
         }
 
         if (settingsOpen && y >= 88 && y <= 122) {
+            SetCapture(window);
             setOpacityFromPoint(x);
             return 0;
         }
@@ -123,6 +124,10 @@ LRESULT Overlay::handleMessage(UINT message, WPARAM wParam, LPARAM lParam) {
         SendMessageW(window, WM_NCLBUTTONDOWN, HTCAPTION, 0);
         return 0;
     }
+
+    case WM_LBUTTONUP:
+        if (GetCapture() == window) ReleaseCapture();
+        return 0;
 
     case WM_MOUSEMOVE:
         if (settingsOpen && (wParam & MK_LBUTTON) && GET_Y_LPARAM(lParam) >= 75 &&
