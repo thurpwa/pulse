@@ -102,6 +102,7 @@ LRESULT CALLBACK Overlay::windowProc(
     if (message == WM_NCCREATE) {
         auto* create = reinterpret_cast<CREATESTRUCTW*>(lParam);
         self = static_cast<Overlay*>(create->lpCreateParams);
+        self->window = hwnd;
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self));
         return TRUE;
     }
