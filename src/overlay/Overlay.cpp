@@ -26,6 +26,14 @@ int Overlay::run() {
     wc.lpszClassName = L"PulseOverlayWindow";
 
     if (!RegisterClassExW(&wc)) {
+        const DWORD error = GetLastError();
+        wchar_t message[160]{};
+        swprintf(message, sizeof(message) / sizeof(message[0]),
+            L"Não foi possível registrar a janela do Pulse.\nErro do Windows: %lu",
+            error);
+        MessageBoxW(nullptr, message, L"Pulse - erro ao iniciar",
+            MB_OK | MB_ICONERROR);
+        DeleteObject(wc.hbrBackground);
         return 1;
     }
 
@@ -42,6 +50,15 @@ int Overlay::run() {
     );
 
     if (!window) {
+        const DWORD error = GetLastError();
+        wchar_t message[160]{};
+        swprintf(message, sizeof(message) / sizeof(message[0]),
+            L"Não foi possível criar a janela do Pulse.\nErro do Windows: %lu",
+            error);
+        MessageBoxW(nullptr, message, L"Pulse - erro ao iniciar",
+            MB_OK | MB_ICONERROR);
+        UnregisterClassW(wc.lpszClassName, instance);
+        DeleteObject(wc.hbrBackground);
         return 1;
     }
 
@@ -58,7 +75,10 @@ int Overlay::run() {
         workArea.right - WINDOW_WIDTH - 24,
         workArea.top + 24,
         WINDOW_WIDTH, WINDOW_HEIGHT,
-        SWP_SHOWWINDOW);
+        0);
+
+    ShowWindow(window, SW_SHOW);
+    UpdateWindow(window);
 
     stats = monitor.sample();
     SetTimer(window, 1, config.refreshInterval, nullptr);
@@ -83,6 +103,12 @@ LRESULT CALLBACK Overlay::windowProc(
         auto* create = reinterpret_cast<CREATESTRUCTW*>(lParam);
         self = static_cast<Overlay*>(create->lpCreateParams);
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(self));
+        return TRUE;
+    }
+
+    // WM_CREATE acontece antes de CreateWindowExW devolver o HWND.
+    if (message == WM_CREATE) {
+        return DefWindowProcW(hwnd, message, wParam, lParam);
     }
 
     if (self) {
