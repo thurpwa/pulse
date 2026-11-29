@@ -103,8 +103,19 @@ LRESULT Overlay::handleMessage(UINT message, WPARAM wParam, LPARAM lParam) {
         const int x = GET_X_LPARAM(lParam);
         const int y = GET_Y_LPARAM(lParam);
 
-        if (x >= WINDOW_WIDTH - 38 && y <= 38) {
+        if (y <= 38 && x >= WINDOW_WIDTH - 38) {
             DestroyWindow(window);
+            return 0;
+        }
+
+        if (y <= 38 && x >= WINDOW_WIDTH - 92 && x < WINDOW_WIDTH - 42) {
+            settingsOpen = !settingsOpen;
+            InvalidateRect(window, nullptr, TRUE);
+            return 0;
+        }
+
+        if (settingsOpen && y >= 88 && y <= 122) {
+            setOpacityFromPoint(x);
             return 0;
         }
 
@@ -112,6 +123,14 @@ LRESULT Overlay::handleMessage(UINT message, WPARAM wParam, LPARAM lParam) {
         SendMessageW(window, WM_NCLBUTTONDOWN, HTCAPTION, 0);
         return 0;
     }
+
+    case WM_MOUSEMOVE:
+        if (settingsOpen && (wParam & MK_LBUTTON) && GET_Y_LPARAM(lParam) >= 75 &&
+            GET_Y_LPARAM(lParam) <= 135) {
+            setOpacityFromPoint(GET_X_LPARAM(lParam));
+            return 0;
+        }
+        break;
 
     case WM_KEYDOWN:
         if (wParam == VK_ESCAPE) {
@@ -184,7 +203,39 @@ void Overlay::paint() {
 
     drawText(dc, L"PULSE", 20, 16, WHITE, 17, true);
     drawText(dc, L"LIVE SYSTEM MONITOR", 21, 40, MUTED, 9);
+    drawText(dc, L"CFG", WINDOW_WIDTH - 76, 19, MUTED, 9, true);
     drawText(dc, L"x", WINDOW_WIDTH - 25, 18, MUTED, 13, true);
+
+    if (settingsOpen) {
+        drawText(dc, L"OPACITY", 20, 67, MUTED, 10, true);
+        wchar_t opacityText[16]{};
+        const int opacityPercent = (static_cast<int>(config.opacity) * 100 + 127) / 255;
+        swprintf(opacityText, _countof(opacityText), L"%d%%", opacityPercent);
+        drawText(dc, opacityText, 235, 63, BLUE, 17, true);
+
+        RECT track{20, 98, 280, 104};
+        HBRUSH trackBrush = CreateSolidBrush(RGB(43, 53, 67));
+        FillRect(dc, &track, trackBrush);
+        DeleteObject(trackBrush);
+
+        const int knobX = 20 + (260 * (opacityPercent - 20)) / 80;
+        RECT fill{20, 98, knobX, 104};
+        HBRUSH fillBrush = CreateSolidBrush(BLUE);
+        FillRect(dc, &fill, fillBrush);
+        DeleteObject(fillBrush);
+
+        RECT knob{knobX - 5, 92, knobX + 5, 110};
+        HBRUSH knobBrush = CreateSolidBrush(WHITE);
+        FillRect(dc, &knob, knobBrush);
+        DeleteObject(knobBrush);
+
+        drawText(dc, L"20%", 20, 119, MUTED, 9);
+        drawText(dc, L"100%", 250, 119, MUTED, 9);
+        drawText(dc, L"Changes are saved automatically", 20, 157, MUTED, 9);
+        drawText(dc, L"Click CFG to go back", 20, 174, MUTED, 9);
+        EndPaint(window, &ps);
+        return;
+    }
 
     wchar_t cpuText[32]{};
     swprintf(cpuText, _countof(cpuText), L"%.0f%%", stats.cpuUsage);
@@ -212,4 +263,14 @@ void Overlay::paint() {
     drawText(dc, L"ESC to close  |  drag to move", 20, 169, MUTED, 9);
 
     EndPaint(window, &ps);
+}
+
+
+void Overlay::setOpacityFromPoint(int x) {
+    const int boundedX = std::clamp(x, 20, 280);
+    const int percent = 20 + ((boundedX - 20) * 80 + 130) / 260;
+    config.opacity = static_cast<BYTE>((percent * 255 + 50) / 100);
+    SetLayeredWindowAttributes(window, 0, config.opacity, LWA_ALPHA);
+    saveConfig(config);
+    InvalidateRect(window, nullptr, FALSE);
 }
