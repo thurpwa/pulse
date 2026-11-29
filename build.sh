@@ -12,7 +12,8 @@ if ! command -v "$CXX" >/dev/null 2>&1; then
     exit 1
 fi
 
-mkdir -p "$BUILD_DIR"
+mkdir -p "$BUILD_DIR/config"
+cp config/settings.json "$BUILD_DIR/config/settings.json"
 
 echo "[pulse] compilando..."
 
