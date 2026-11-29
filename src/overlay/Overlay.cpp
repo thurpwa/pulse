@@ -1,7 +1,8 @@
 #include "Overlay.h"
 
 #include <algorithm>
-#include <string>
+#include <cwchar>
+#include <windowsx.h>
 
 namespace {
     constexpr int WINDOW_WIDTH = 300;
@@ -186,7 +187,7 @@ void Overlay::paint() {
     drawText(dc, L"x", WINDOW_WIDTH - 25, 18, MUTED, 13, true);
 
     wchar_t cpuText[32]{};
-    swprintf_s(cpuText, L"%.0f%%", stats.cpuUsage);
+    swprintf(cpuText, _countof(cpuText), L"%.0f%%", stats.cpuUsage);
     drawText(dc, L"CPU", 20, 69, MUTED, 10, true);
     drawText(dc, cpuText, 232, 65, BLUE, 17, true);
     drawBar(dc, 20, 91, 260, stats.cpuUsage, BLUE);
@@ -199,10 +200,10 @@ void Overlay::paint() {
     wchar_t memoryText[48]{};
     const double usedGb = static_cast<double>(stats.usedMemory) / (1024.0 * 1024.0 * 1024.0);
     const double totalGb = static_cast<double>(stats.totalMemory) / (1024.0 * 1024.0 * 1024.0);
-    swprintf_s(memoryText, L"%.1f / %.1f GB", usedGb, totalGb);
+    swprintf(memoryText, _countof(memoryText), L"%.1f / %.1f GB", usedGb, totalGb);
 
     wchar_t memoryPercentText[24]{};
-    swprintf_s(memoryPercentText, L"%.0f%%", memoryPercent);
+    swprintf(memoryPercentText, _countof(memoryPercentText), L"%.0f%%", memoryPercent);
 
     drawText(dc, L"RAM", 20, 111, MUTED, 10, true);
     drawText(dc, memoryPercentText, 232, 107, GREEN, 17, true);
